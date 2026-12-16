@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="886" height="701" viewBox="0 0 886 701" role="img" aria-labelledby="title description">
+  <title id="title">LKE GPU inference · Architecture and data flow</title>
+  <desc id="description">Terraform → LKE CPU + GPU pools. Terraform → CIDR-restricted endpoint firewall. Python client + bearer token → CIDR-restricted endpoint firewall. CIDR-restricted endpoint firewall → NodeBalancer. NodeBalancer → Explicit worker firewall. Explicit worker firewall → vLLM on GPU. vLLM on GPU → Persistent model cache. Kubernetes Secret → vLLM on GPU.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
+  </defs>
+  <rect x="1" y="1" width="884" height="699" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M154.28,72.46 C151.15,84.48 147.56,98.26 144.19,111.2" class="edge-bg"/><path d="M154.28,72.46 C151.15,84.48 147.56,98.26 144.19,111.2" class="edge"/><polygon class="arrow" points="147.73,111.92 141.65,120.98 140.75,110.1"/></g>
+    <g class="gray"><path d="M240.05,72.46 C270.52,85.69 305.91,101.06 338.21,115.1" class="edge-bg"/><path d="M240.05,72.46 C270.52,85.69 305.91,101.06 338.21,115.1" class="edge"/><polygon class="arrow" points="339.28,111.63 347.29,119.04 336.4,118.24"/></g>
+    <g class="gray"><path d="M437,76.32 C437,85.96 437,96.5 437,106.72" class="edge-bg"/><path d="M437,76.32 C437,85.96 437,96.5 437,106.72" class="edge"/><polygon class="arrow" points="440.61,106.57 437,116.87 433.4,106.57"/></g>
+    <g class="gray"><path d="M437,197.34 C437,207.06 437,217.65 437,227.81" class="edge-bg"/><path d="M437,197.34 C437,207.06 437,217.65 437,227.81" class="edge"/><polygon class="arrow" points="440.61,227.49 437,237.79 433.4,227.49"/></g>
+    <g class="gray"><path d="M437,310.3 C437,319.85 437,330.45 437,340.67" class="edge-bg"/><path d="M437,310.3 C437,319.85 437,330.45 437,340.67" class="edge"/><polygon class="arrow" points="440.61,340.48 437,350.78 433.4,340.48"/></g>
+    <g class="gray"><path d="M479.01,423.3 C493.13,434.5 509.07,447.13 523.92,458.91" class="edge-bg"/><path d="M479.01,423.3 C493.13,434.5 509.07,447.13 523.92,458.91" class="edge"/><polygon class="arrow" points="526.11,456.05 531.94,465.27 521.63,461.7"/></g>
+    <g class="gray"><path d="M577,536.3 C577,545.85 577,556.44 577,566.66" class="edge-bg"/><path d="M577,536.3 C577,545.85 577,556.44 577,566.66" class="edge"/><polygon class="arrow" points="580.61,566.48 577,576.78 573.4,566.48"/></g>
+    <g class="gray"><path d="M675,423.3 C660.88,434.5 644.94,447.13 630.08,458.91" class="edge-bg"/><path d="M675,423.3 C660.88,434.5 644.94,447.13 630.08,458.91" class="edge"/><polygon class="arrow" points="632.37,461.7 622.06,465.27 627.89,456.05"/></g>
+    <g class="ink"><rect class="node" x="81" y="4" width="164" height="68" rx="14"/><circle class="well" cx="112" cy="38" r="20"/><use xlink:href="#i-doc" transform="translate(98.8,24.8) scale(.55)"/><text x="184" y="44" class="main">Terraform</text></g>
+    <g class="violet"><rect class="node" x="0" y="125" width="264" height="68" rx="14"/><circle class="well" cx="31" cy="159" r="20"/><use xlink:href="#i-chip" transform="translate(17.8,145.8) scale(.55)"/><text x="153" y="165" class="main">LKE CPU + GPU pools</text></g>
+    <g class="blue"><rect class="node" x="290.5" y="121" width="293" height="76" rx="14"/><circle class="well" cx="321.5" cy="159" r="20"/><use xlink:href="#i-send" transform="translate(308.3,145.8) scale(.55)"/><text x="458" y="153.5" class="main">CIDR-restricted endpoint</text><text x="458" y="176.5" class="main">firewall</text></g>
+    <g class="ink"><rect class="node" x="302" y="0" width="270" height="76" rx="14"/><circle class="well" cx="333" cy="38" r="20"/><use xlink:href="#i-send" transform="translate(319.8,24.8) scale(.55)"/><text x="458" y="32.5" class="main">Python client + bearer</text><text x="458" y="55.5" class="main">token</text></g>
+    <g class="blue"><rect class="node" x="338" y="242" width="198" height="68" rx="14"/><circle class="well" cx="369" cy="276" r="20"/><use xlink:href="#i-graph" transform="translate(355.8,262.8) scale(.55)"/><text x="458" y="282" class="main">NodeBalancer</text></g>
+    <g class="violet"><rect class="node" x="301" y="355" width="272" height="68" rx="14"/><circle class="well" cx="332" cy="389" r="20"/><use xlink:href="#i-chip" transform="translate(318.8,375.8) scale(.55)"/><text x="458" y="395" class="main">Explicit worker firewall</text></g>
+    <g class="violet"><rect class="node" x="480" y="467.99" width="194" height="68" rx="14"/><circle class="well" cx="511" cy="501.99" r="20"/><use xlink:href="#i-chip" transform="translate(497.8,488.79) scale(.55)"/><text x="598" y="507.99" class="main">vLLM on GPU</text></g>
+    <g class="green"><rect class="node" x="439" y="580.99" width="276" height="68" rx="14"/><circle class="well" cx="470" cy="614.99" r="20"/><use xlink:href="#i-db" transform="translate(456.8,601.79) scale(.55)"/><text x="598" y="620.99" class="main">Persistent model cache</text></g>
+    <g class="ink"><rect class="node" x="600.5" y="355" width="233" height="68" rx="14"/><circle class="well" cx="631.5" cy="389" r="20"/><use xlink:href="#i-doc" transform="translate(618.3,375.8) scale(.55)"/><text x="738" y="395" class="main">Kubernetes Secret</text></g>
+  </g>
+</svg>
