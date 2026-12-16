@@ -7,16 +7,9 @@ places Qwen2.5-7B on the GPU, stores model downloads on a persistent volume,
 and exposes the service through a NodeBalancer with its firewall attached
 at creation. Python clients support complete and streamed responses.
 
-```mermaid
-flowchart LR
-    TF[Terraform] --> LKE[LKE CPU + GPU pools]
-    TF --> FW[CIDR-restricted endpoint firewall]
-    Client[Python client + bearer token] --> FW --> NB[NodeBalancer]
-    NB --> Worker[Explicit worker firewall]
-    Worker --> V[vLLM on GPU]
-    V --> PVC[Persistent model cache]
-    Secret[Kubernetes Secret] --> V
-```
+![LKE GPU inference · Architecture and data flow](docs/architecture.svg)
+
+Start with [local validation](#local-validation). [Provisioning](#provision-and-serve) creates billable resources.
 
 ## Code map
 
